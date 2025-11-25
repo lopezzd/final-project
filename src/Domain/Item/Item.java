@@ -2,86 +2,82 @@ package Domain.Item;
 
 import java.util.Objects;
 
-public abstract class Item implements Comparable <Item>{
-    private String name;
-    private String description;
-    private Effect effect;
+public class Item implements Comparable<Item> {
+    private final String name;
+    private final String description;
+    private final Effect effect;
     private int quantity;
 
     public Item(String name, String description, Effect effect, int quantity) {
-        setName(name);
-        setDescription(description);
-        setEffect(effect);
-        setQuantity(quantity);
-    }
-
-    public Item(Item item){
-        if (item == null) {
-            throw new IllegalArgumentException("O item não pode ser nulo.");
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("O nome do item não pode ser nulo ou vazio.");
+        }
+        if (quantity < 1) {
+            throw new IllegalArgumentException("A quantidade do item deve ser de no mínimo 1.");
         }
 
-        this.name = item.name;
-        this.description = item.description;
-        this.effect = item.effect;
-        this.quantity = item.quantity;
-    }
-
-    public String getName() { return name; }
-
-    public String getDescription() { return description; }
-
-    public Effect getEffect() { return effect; }
-
-    public int getQuantity() { return quantity; }
-
-    public void setName(String name) {
         this.name = name;
-    }
-
-    public void setEffect(Effect effect) {
-        this.effect = effect;
-    }
-
-    public void setDescription(String description) {
         this.description = description;
+        this.effect = effect;
+        this.quantity = quantity;
     }
 
-    public void setQuantity(int quantity){
-        if(quantity < 1)
-            throw new IllegalArgumentException("");
+    public Item(Item other) {
+        if (other == null) {
+            throw new IllegalArgumentException("O item a ser copiado não pode ser nulo.");
+        }
 
+        this.name = other.name;
+        this.description = other.description;
+        this.effect = other.effect;
+        this.quantity = other.quantity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Effect getEffect() {
+        return effect;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("A quantidade não pode ser negativa.");
+        }
         this.quantity = quantity;
     }
 
     @Override
+    public int compareTo(Item other) {
+        return this.name.compareTo(other.name);
+    }
+
+    @Override
     public String toString() {
-        return "Item{" +
-                "name='" + name + '\'' +
-                ", description='" + description + '\'' +
-                ", effect=" + effect +
-                ", quantity=" + quantity +
-                '}';
+        return String.format("%s (x%d)", this.name, this.quantity);
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Item item = (Item) o;
-        return quantity == item.quantity && Objects.equals(name, item.name) && Objects.equals(description, item.description) && effect == item.effect;
+        return Objects.equals(name, item.name);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, description, effect, quantity);
-    }
-
-    public int compareTo(Item item){
-        int compareName = this.name.compareTo(item.getName());
-        int compareEffect = this.effect.compareTo(item.getEffect());
-
-        if (compareName != 0) return compareName;
-        if (compareEffect != 0) return compareEffect;
-
-        return 0;
+        return Objects.hash(name);
     }
 }
